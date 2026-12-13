@@ -9,6 +9,10 @@ import { UserService } from './service/user.service.js';
 import { OfferService } from './service/offer.service.js';
 import { CommentService } from './service/comment.service.js';
 import { OfferImportService } from './service/offer-import.service.js';
+import { OffersController } from './controller/offers.controller.js';
+import { UsersController } from './controller/users.controller.js';
+import { SessionService } from './service/session.service.js';
+import { ExceptionFilter } from './exception/exception.filter.js';
 
 const container = new Container();
 
@@ -20,5 +24,9 @@ container.bind<UserService>(TYPES.UserService).to(UserService).inSingletonScope(
 container.bind<OfferService>(TYPES.OfferService).to(OfferService).inSingletonScope();
 container.bind<CommentService>(TYPES.CommentService).to(CommentService).inSingletonScope();
 container.bind<OfferImportService>(TYPES.OfferImportService).to(OfferImportService).inSingletonScope();
+container.bind<OffersController>(TYPES.OffersController).to(OffersController).inSingletonScope();
+container.bind<UsersController>(TYPES.UsersController).to(UsersController).inSingletonScope();
+container.bind<SessionService>(TYPES.SessionService).to(SessionService).inSingletonScope();
+container.bind<ExceptionFilter>(TYPES.ExceptionFilter).to(ExceptionFilter).inSingletonScope();
 
 export { container };

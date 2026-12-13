@@ -33,8 +33,12 @@ export class OfferService implements OfferServiceInterface {
     return OfferModel.findById(id).populate('author').exec();
   }
 
-  public async find(limit = 60): Promise<OfferDocument[]> {
-    return OfferModel.find().sort({ publicationDate: -1 }).limit(limit).populate('author').exec();
+  public async find(limit = 60, city?: City): Promise<OfferDocument[]> {
+    return OfferModel.find(city ? { city } : {})
+      .sort({ publicationDate: -1 })
+      .limit(limit)
+      .populate('author')
+      .exec();
   }
 
   public async findPremiumByCity(city: City): Promise<OfferDocument[]> {

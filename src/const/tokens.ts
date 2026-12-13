@@ -7,4 +7,8 @@ export const TYPES = {
   OfferService: Symbol.for('OfferService'),
   CommentService: Symbol.for('CommentService'),
   OfferImportService: Symbol.for('OfferImportService'),
+  OffersController: Symbol.for('OffersController'),
+  UsersController: Symbol.for('UsersController'),
+  SessionService: Symbol.for('SessionService'),
+  ExceptionFilter: Symbol.for('ExceptionFilter'),
 };
