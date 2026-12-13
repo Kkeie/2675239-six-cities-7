@@ -3,6 +3,7 @@
 /build/
 /lib/
 /dist/
+/uploads/
 /docs/
 .idea/*
 
