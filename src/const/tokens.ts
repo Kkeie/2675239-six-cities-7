@@ -11,4 +11,6 @@ export const TYPES = {
   UsersController: Symbol.for('UsersController'),
   SessionService: Symbol.for('SessionService'),
   ExceptionFilter: Symbol.for('ExceptionFilter'),
+  CommentsController: Symbol.for('CommentsController'),
+  ValidateObjectIdMiddleware: Symbol.for('ValidateObjectIdMiddleware'),
 };

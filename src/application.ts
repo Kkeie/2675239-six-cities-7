@@ -4,6 +4,7 @@ import { TYPES } from './const/tokens.js';
 import { ConfigService } from './config/config.service.js';
 import { OffersController } from './controller/offers.controller.js';
 import { UsersController } from './controller/users.controller.js';
+import { CommentsController } from './controller/comments.controller.js';
 import { ExceptionFilter } from './exception/exception.filter.js';
 import { LoggerService } from './service/logger.service.js';
 
@@ -16,6 +17,7 @@ export class Application {
     @inject(TYPES.Config) private readonly config: ConfigService,
     @inject(TYPES.OffersController) private readonly offersController: OffersController,
     @inject(TYPES.UsersController) private readonly usersController: UsersController,
+    @inject(TYPES.CommentsController) private readonly commentsController: CommentsController,
     @inject(TYPES.ExceptionFilter) private readonly exceptionFilter: ExceptionFilter,
   ) {}
 
@@ -23,7 +25,9 @@ export class Application {
     this.registerMiddleware();
     this.offersController.initRoutes();
     this.usersController.initRoutes();
+    this.commentsController.initRoutes();
     this.app.use(this.offersController.getRouter());
+    this.app.use(this.commentsController.getRouter());
     this.app.use(this.usersController.getRouter());
     this.exceptionFilter.register(this.app);
 
