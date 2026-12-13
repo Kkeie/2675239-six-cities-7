@@ -13,6 +13,8 @@ import { OffersController } from './controller/offers.controller.js';
 import { UsersController } from './controller/users.controller.js';
 import { SessionService } from './service/session.service.js';
 import { ExceptionFilter } from './exception/exception.filter.js';
+import { CommentsController } from './controller/comments.controller.js';
+import { ValidateObjectIdMiddleware } from './middleware/validate-object-id.middleware.js';
 
 const container = new Container();
 
@@ -28,5 +30,7 @@ container.bind<OffersController>(TYPES.OffersController).to(OffersController).in
 container.bind<UsersController>(TYPES.UsersController).to(UsersController).inSingletonScope();
 container.bind<SessionService>(TYPES.SessionService).to(SessionService).inSingletonScope();
 container.bind<ExceptionFilter>(TYPES.ExceptionFilter).to(ExceptionFilter).inSingletonScope();
+container.bind<CommentsController>(TYPES.CommentsController).to(CommentsController).inSingletonScope();
+container.bind<ValidateObjectIdMiddleware>(TYPES.ValidateObjectIdMiddleware).to(ValidateObjectIdMiddleware).inSingletonScope();
 
 export { container };
