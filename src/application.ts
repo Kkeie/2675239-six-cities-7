@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 import express, { type Express } from 'express';
+import { resolve } from 'node:path';
 import { TYPES } from './const/tokens.js';
 import { ConfigService } from './config/config.service.js';
 import { OffersController } from './controller/offers.controller.js';
@@ -39,5 +40,6 @@ export class Application {
 
   private registerMiddleware(): void {
     this.app.use(express.json());
+    this.app.use(express.static(resolve(this.config.get('uploadDirectory'))));
   }
 }

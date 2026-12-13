@@ -19,6 +19,7 @@ export interface UserServiceInterface {
   findById(id: string): Promise<UserDocument | null>;
   findByEmail(email: string): Promise<UserDocument | null>;
   create(dto: CreateUserDto): Promise<UserDocument>;
+  updateAvatar(id: string, avatarUrl: string): Promise<UserDocument | null>;
 }
 
 @injectable()
@@ -44,6 +45,13 @@ export class UserService implements UserServiceInterface {
       favoriteOffers: [],
     };
     return new UserModel(user).save();
+  }
+
+  public async updateAvatar(id: string, avatarUrl: string): Promise<UserDocument | null> {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return null;
+    }
+    return UserModel.findByIdAndUpdate(id, { $set: { avatarUrl } }, { new: true }).exec();
   }
 
   public async verifyPassword(email: string, password: string): Promise<UserDocument | null> {

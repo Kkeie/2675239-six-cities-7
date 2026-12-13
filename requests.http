@@ -1,0 +1,13 @@
+@baseUrl = http://localhost:4000
+@userId = 64a1f0000000000000000001
+
+### Upload a user avatar
+POST {{baseUrl}}/users/{{userId}}/avatar
+Content-Type: multipart/form-data; boundary=avatarBoundary
+
+--avatarBoundary
+Content-Disposition: form-data; name="avatar"; filename="avatar.svg"
+Content-Type: image/svg+xml
+
+< ./markup/img/avatar.svg
+--avatarBoundary--

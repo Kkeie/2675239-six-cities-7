@@ -18,6 +18,7 @@ export interface AppConfig {
   databaseHost: string;
   databaseUrl: string;
   salt: string;
+  uploadDirectory: string;
 }
 
 const configSchema: convict.Schema<AppConfig> = {
@@ -45,6 +46,12 @@ const configSchema: convict.Schema<AppConfig> = {
     default: null,
     env: 'SALT',
     sensitive: true,
+  },
+  uploadDirectory: {
+    doc: 'Directory used to store uploaded user files',
+    format: String,
+    default: './uploads',
+    env: 'UPLOAD_DIRECTORY',
   },
 };
 

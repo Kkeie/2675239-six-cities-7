@@ -1,15 +1,14 @@
 import asyncHandler from 'express-async-handler';
 import { plainToInstance } from 'class-transformer';
-import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
 import { TYPES } from '../const/tokens.js';
 import { OfferRdo, OfferQueryDto, PremiumOfferParamsDto } from '../dto/offer.dto.js';
-import { HttpError } from '../exception/http-error.js';
 import type { OfferDocument } from '../models/offer.model.js';
 import { OfferService } from '../service/offer.service.js';
 import { SessionService } from '../service/session.service.js';
 import { UserService } from '../service/user.service.js';
 import { ValidateDtoMiddleware } from '../middleware/validate-dto.middleware.js';
+import { DocumentExistsMiddleware } from '../middleware/document-exists.middleware.js';
 import type { MiddlewareInterface } from '../types/middleware.interface.js';
 import type { City } from '../types/offer.js';
 import { ValidateObjectIdMiddleware } from '../middleware/validate-object-id.middleware.js';
@@ -18,6 +17,7 @@ import { Controller } from './controller.js';
 @injectable()
 export class OffersController extends Controller {
   private readonly offerIdMiddleware: MiddlewareInterface;
+  private readonly offerExistsMiddleware: MiddlewareInterface;
   private readonly validateOfferQuery = new ValidateDtoMiddleware(OfferQueryDto, 'query');
   private readonly validatePremiumParams = new ValidateDtoMiddleware(PremiumOfferParamsDto, 'params');
 
@@ -29,15 +29,30 @@ export class OffersController extends Controller {
   ) {
     super();
     this.offerIdMiddleware = objectIdMiddleware;
+    this.offerExistsMiddleware = new DocumentExistsMiddleware(
+      offerService,
+      (req) => req.params.offerId,
+      'Offer',
+      'offer',
+    );
   }
 
   protected configureRouter(): void {
     this.getRoute('/offers', this.index, [this.validateOfferQuery]);
     this.getRoute('/offers/premium/:city', this.premium, [this.validatePremiumParams]);
     this.getRoute('/offers/favorite', this.indexFavorites);
-    this.postRoute('/offers/:offerId/favorite', this.addFavorite, [this.offerIdMiddleware]);
-    this.deleteRoute('/offers/:offerId/favorite', this.deleteFavorite, [this.offerIdMiddleware]);
-    this.getRoute('/offers/:offerId', this.show, [this.offerIdMiddleware]);
+    this.postRoute('/offers/:offerId/favorite', this.addFavorite, [
+      this.offerIdMiddleware,
+      this.offerExistsMiddleware,
+    ]);
+    this.deleteRoute('/offers/:offerId/favorite', this.deleteFavorite, [
+      this.offerIdMiddleware,
+      this.offerExistsMiddleware,
+    ]);
+    this.getRoute('/offers/:offerId', this.show, [
+      this.offerIdMiddleware,
+      this.offerExistsMiddleware,
+    ]);
   }
 
   private readonly index = asyncHandler(async (req, res) => {
@@ -64,7 +79,7 @@ export class OffersController extends Controller {
   });
 
   private readonly addFavorite = asyncHandler(async (req, res) => {
-    const offer = await this.findOffer(req.params.offerId);
+    const offer = res.locals.offer as OfferDocument;
     const userId = this.sessionService.getUserId(req);
     if (userId) {
       await this.userService.addFavorite(userId, req.params.offerId);
@@ -74,7 +89,7 @@ export class OffersController extends Controller {
   });
 
   private readonly deleteFavorite = asyncHandler(async (req, res) => {
-    const offer = await this.findOffer(req.params.offerId);
+    const offer = res.locals.offer as OfferDocument;
     const userId = this.sessionService.getUserId(req);
     if (userId) {
       await this.userService.removeFavorite(userId, req.params.offerId);
@@ -84,19 +99,11 @@ export class OffersController extends Controller {
   });
 
   private readonly show = asyncHandler(async (req, res) => {
-    const offer = await this.findOffer(req.params.offerId);
+    const offer = res.locals.offer as OfferDocument;
     const userId = this.sessionService.getUserId(req);
     const isFavorite = userId ? await this.isOfferFavorite(userId, offer) : false;
     this.ok(res, this.toOfferRdo(offer, isFavorite));
   });
-
-  private async findOffer(offerId: string): Promise<OfferDocument> {
-    const offer = await this.offerService.findById(offerId);
-    if (!offer) {
-      throw new HttpError(StatusCodes.NOT_FOUND, 'Offer not found');
-    }
-    return offer;
-  }
 
   private async toOfferRdos(offers: OfferDocument[], userId?: string): Promise<OfferRdo[]> {
     const user = userId ? await this.userService.findById(userId) : null;
