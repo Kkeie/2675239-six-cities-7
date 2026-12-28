@@ -1,3 +1,4 @@
+import cors from 'cors';
 import { inject, injectable } from 'inversify';
 import express, { type Express } from 'express';
 import { resolve } from 'node:path';
@@ -39,7 +40,9 @@ export class Application {
   }
 
   private registerMiddleware(): void {
+    this.app.use(cors());
     this.app.use(express.json());
+    this.app.get('/img/avatar.svg', (_req, res) => res.sendFile(resolve('markup/img/avatar.svg')));
     this.app.use(express.static(resolve(this.config.get('uploadDirectory'))));
   }
 }

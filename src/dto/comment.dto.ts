@@ -5,7 +5,7 @@ import { UserRdo } from './user.dto.js';
 export class CreateCommentDto {
   @Expose()
   @IsString()
-  @Length(50, 300)
+  @Length(5, 1024)
   public comment!: string;
 
   @Expose()

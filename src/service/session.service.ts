@@ -27,6 +27,10 @@ export class SessionService {
   }
 
   private getToken(request: Request): string | undefined {
+    const authorization = request.headers.authorization;
+    if (authorization) {
+      return /^Bearer (\S+)$/i.exec(authorization)?.[1];
+    }
     const cookies = request.headers.cookie?.split(';') ?? [];
     const sessionCookie = cookies.find((cookie) => cookie.trim().startsWith(`${SESSION_COOKIE_NAME}=`));
     if (!sessionCookie) {

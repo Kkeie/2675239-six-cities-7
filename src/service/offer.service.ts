@@ -5,7 +5,7 @@ import { OfferModel, type OfferDocument } from '../models/offer.model.js';
 import { UserModel } from '../models/user.model.js';
 import type { City, CreateOfferDto, Location, UpdateOfferDto } from '../types/offer.js';
 
-const CITY_LOCATIONS: Record<City, Location> = {
+export const CITY_LOCATIONS: Record<City, Location> = {
   Paris: { latitude: 48.85661, longitude: 2.351499 },
   Cologne: { latitude: 50.938361, longitude: 6.959974 },
   Brussels: { latitude: 50.846557, longitude: 4.351697 },
@@ -16,7 +16,7 @@ const CITY_LOCATIONS: Record<City, Location> = {
 
 export interface OfferServiceInterface {
   findById(id: string): Promise<OfferDocument | null>;
-  find(limit?: number): Promise<OfferDocument[]>;
+  find(limit?: number, city?: City): Promise<OfferDocument[]>;
   findPremiumByCity(city: City): Promise<OfferDocument[]>;
   findFavorites(userId: string): Promise<OfferDocument[]>;
   create(offer: CreateOfferDto): Promise<OfferDocument>;
@@ -37,7 +37,6 @@ export class OfferService implements OfferServiceInterface {
     return OfferModel.find(city ? { city } : {})
       .sort({ publicationDate: -1 })
       .limit(limit)
-      .populate('author')
       .exec();
   }
 
@@ -45,7 +44,6 @@ export class OfferService implements OfferServiceInterface {
     return OfferModel.find({ city, isPremium: true })
       .sort({ publicationDate: -1 })
       .limit(3)
-      .populate('author')
       .exec();
   }
 
@@ -59,34 +57,30 @@ export class OfferService implements OfferServiceInterface {
     }
     return OfferModel.find({ _id: { $in: user.favoriteOffers } })
       .sort({ publicationDate: -1 })
-      .populate('author')
       .exec();
   }
 
   public async create(dto: CreateOfferDto): Promise<OfferDocument> {
     const offer = {
       ...dto,
-      location: CITY_LOCATIONS[dto.city],
+      location: dto.location,
       author: new mongoose.Types.ObjectId(dto.author),
       commentsCount: 0,
-      rating: 0,
+      rating: 1,
     };
-    return new OfferModel(offer).save();
+    const created = await new OfferModel(offer).save();
+    return created.populate('author');
   }
 
   public async update(id: string, authorId: string, dto: UpdateOfferDto): Promise<OfferDocument | null> {
     if (!mongoose.Types.ObjectId.isValid(id) || !mongoose.Types.ObjectId.isValid(authorId)) {
       return null;
     }
-    const update = { ...dto };
-    if (dto.city) {
-      Object.assign(update, { location: CITY_LOCATIONS[dto.city] });
-    }
     return OfferModel.findOneAndUpdate(
       { _id: id, author: authorId },
-      { $set: update },
+      { $set: dto },
       { new: true },
-    ).exec();
+    ).populate('author').exec();
   }
 
   public async delete(id: string, authorId: string): Promise<boolean> {
@@ -98,6 +92,7 @@ export class OfferService implements OfferServiceInterface {
       return false;
     }
     await CommentModel.deleteMany({ offer: offer._id }).exec();
+    await UserModel.updateMany({ favoriteOffers: offer._id }, { $pull: { favoriteOffers: offer._id } }).exec();
     await offer.deleteOne();
     return true;
   }

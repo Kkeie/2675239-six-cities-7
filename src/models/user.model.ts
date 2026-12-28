@@ -16,7 +16,7 @@ export type UserDocument = HydratedDocument<UserEntity>;
 
 const userSchema = new Schema<UserEntity>({
   name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
+  email: { type: String, required: true, unique: true, lowercase: true },
   avatarUrl: { type: String, required: true },
   passwordHash: { type: String, required: true },
   type: { type: String, enum: ['regular', 'pro'], required: true },

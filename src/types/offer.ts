@@ -20,6 +20,7 @@ export interface CreateOfferDto {
   title: string;
   description: string;
   publicationDate: Date;
+  location: Location;
   city: City;
   previewImage: string;
   images: string[];

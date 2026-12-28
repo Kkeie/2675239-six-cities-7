@@ -1,5 +1,5 @@
 import { Expose, Transform } from 'class-transformer';
-import { IsEmail, IsIn, IsString, Length, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsString, Length } from 'class-validator';
 import type { UserType } from '../types/offer.js';
 
 export class RegisterUserDto {
@@ -14,7 +14,7 @@ export class RegisterUserDto {
 
   @Expose()
   @IsString()
-  @MinLength(6)
+  @Length(6, 12)
   public password!: string;
 
   @Expose()
@@ -29,7 +29,7 @@ export class LoginUserDto {
 
   @Expose()
   @IsString()
-  @MinLength(6)
+  @Length(6, 12)
   public password!: string;
 }
 
