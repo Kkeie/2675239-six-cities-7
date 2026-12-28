@@ -43,7 +43,7 @@ const offerSchema = new Schema<OfferEntity>({
   goods: [{ type: String }],
   author: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   commentsCount: { type: Number, default: 0 },
-  rating: { type: Number, default: 0 },
+  rating: { type: Number, default: 1 },
 }, { timestamps: true, collection: 'offers' });
 
 export const OfferModel = models.Offer as Model<OfferEntity> | undefined

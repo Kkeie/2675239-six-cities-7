@@ -4,7 +4,7 @@ info:
   description: REST API for accommodation offers, reviews, favourites and user accounts.
   version: 1.0.0
 servers:
-  - url: http://localhost:4000
+  - url: http://localhost:3001
     description: Local development server
 tags:
   - name: Offers
@@ -28,6 +28,8 @@ paths:
           schema:
             type: integer
             minimum: 1
+            maximum: 2147483647
+            default: 60
       responses:
         '200':
           description: List of offers
@@ -36,9 +38,32 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Offer'
+                  $ref: '#/components/schemas/OfferListItem'
         '400':
           $ref: '#/components/responses/BadRequest'
+    post:
+      tags: [Offers]
+      summary: Create an offer
+      security:
+        - sessionCookie: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewOffer'
+      responses:
+        '201':
+          description: Offer created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
   /offers/{offerId}:
     parameters:
       - $ref: '#/components/parameters/OfferId'
@@ -54,6 +79,50 @@ paths:
                 $ref: '#/components/schemas/Offer'
         '404':
           $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Offers]
+      summary: Update an offer
+      security:
+        - sessionCookie: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferChanges'
+      responses:
+        '200':
+          description: Offer updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Only the offer author can perform this operation
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Offers]
+      summary: Delete an offer
+      security:
+        - sessionCookie: []
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Offer deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Only the offer author can perform this operation
+        '404':
+          $ref: '#/components/responses/NotFound'
   /offers/premium/{city}:
     get:
       tags: [Offers]
@@ -66,13 +135,13 @@ paths:
             $ref: '#/components/schemas/City'
       responses:
         '200':
-          description: Premium offers in the selected city
+          description: Up to three newest premium offers in the selected city
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Offer'
+                  $ref: '#/components/schemas/OfferListItem'
         '400':
           $ref: '#/components/responses/BadRequest'
   /offers/favorite:
@@ -81,6 +150,7 @@ paths:
       summary: Get the authenticated user's favourite offers
       security:
         - sessionCookie: []
+        - bearerAuth: []
       responses:
         '200':
           description: Favourite offers
@@ -89,7 +159,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Offer'
+                  $ref: '#/components/schemas/OfferListItem'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /offers/{offerId}/favorite:
@@ -100,6 +170,7 @@ paths:
       summary: Add an offer to favourites
       security:
         - sessionCookie: []
+        - bearerAuth: []
       responses:
         '200':
           description: Updated offer
@@ -116,6 +187,7 @@ paths:
       summary: Remove an offer from favourites
       security:
         - sessionCookie: []
+        - bearerAuth: []
       responses:
         '200':
           description: Updated offer
@@ -135,7 +207,7 @@ paths:
       summary: Get reviews for an offer
       responses:
         '200':
-          description: Reviews for the offer
+          description: Up to 50 newest reviews for the offer
           content:
             application/json:
               schema:
@@ -149,6 +221,7 @@ paths:
       summary: Add a review to an offer
       security:
         - sessionCookie: []
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -187,14 +260,17 @@ paths:
                 $ref: '#/components/schemas/User'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '403':
+          description: Registration is only available to anonymous clients
         '409':
           description: Email is already registered
   /users/avatar:
     post:
       tags: [Users]
-      summary: Update the authenticated user's avatar
+      summary: Upload a JPEG or PNG avatar
       security:
         - sessionCookie: []
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -225,6 +301,7 @@ paths:
       summary: Get the authenticated user's profile
       security:
         - sessionCookie: []
+        - bearerAuth: []
       responses:
         '200':
           description: Current user
@@ -254,7 +331,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
+                $ref: '#/components/schemas/Session'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -264,6 +341,7 @@ paths:
       summary: End the current user's session
       security:
         - sessionCookie: []
+        - bearerAuth: []
       responses:
         '204':
           description: Session ended
@@ -271,6 +349,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
 components:
   securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
     sessionCookie:
       type: apiKey
       in: cookie
@@ -346,6 +427,7 @@ components:
         password:
           type: string
           minLength: 6
+          maxLength: 12
         type:
           $ref: '#/components/schemas/UserType'
     LoginUser:
@@ -358,19 +440,26 @@ components:
         password:
           type: string
           minLength: 6
-    Offer:
+          maxLength: 12
+    Session:
+      allOf:
+        - $ref: '#/components/schemas/User'
+        - type: object
+          required: [token]
+          properties:
+            token:
+              type: string
+    OfferChanges:
       type: object
-      required: [id, title, description, publicationDate, city, previewImage, images, isPremium, isFavorite, type, rooms, guests, price, goods, author, rating]
+      minProperties: 1
       properties:
-        id:
-          type: string
-          readOnly: true
-          description: Offer identifier
         title:
           type: string
+          minLength: 10
           maxLength: 100
         description:
           type: string
+          minLength: 20
           maxLength: 1024
         publicationDate:
           type: string
@@ -382,13 +471,12 @@ components:
           format: uri-reference
         images:
           type: array
+          minItems: 6
           maxItems: 6
           items:
             type: string
             format: uri-reference
         isPremium:
-          type: boolean
-        isFavorite:
           type: boolean
         type:
           $ref: '#/components/schemas/OfferType'
@@ -406,14 +494,73 @@ components:
           maximum: 100000
         goods:
           type: array
+          minItems: 1
           items:
             $ref: '#/components/schemas/Goods'
-        author:
-          $ref: '#/components/schemas/User'
+        location:
+          type: object
+          required: [latitude, longitude]
+          properties:
+            latitude:
+              type: number
+              minimum: -90
+              maximum: 90
+            longitude:
+              type: number
+              minimum: -180
+              maximum: 180
+    NewOffer:
+      allOf:
+        - $ref: '#/components/schemas/OfferChanges'
+        - type: object
+          required: [title, description, publicationDate, city, previewImage, images, isPremium, type, rooms, guests, price, goods, location]
+    OfferListItem:
+      type: object
+      required: [id, title, publicationDate, city, previewImage, isPremium, isFavorite, type, price, rating, commentsCount]
+      properties:
+        id:
+          type: string
+          readOnly: true
+          description: Offer identifier
+        title:
+          type: string
+          minLength: 10
+          maxLength: 100
+        publicationDate:
+          type: string
+          format: date-time
+        city:
+          $ref: '#/components/schemas/City'
+        previewImage:
+          type: string
+          format: uri-reference
+        isPremium:
+          type: boolean
+        isFavorite:
+          type: boolean
+        type:
+          $ref: '#/components/schemas/OfferType'
+        price:
+          type: integer
+          minimum: 100
+          maximum: 100000
         rating:
           type: number
+          description: Average rating rounded to one decimal place, or 1 before the first review
           minimum: 1
           maximum: 5
+        commentsCount:
+          type: integer
+          minimum: 0
+    Offer:
+      allOf:
+        - $ref: '#/components/schemas/NewOffer'
+        - $ref: '#/components/schemas/OfferListItem'
+        - type: object
+          required: [author]
+          properties:
+            author:
+              $ref: '#/components/schemas/User'
     Review:
       type: object
       required: [id, publicationDate, comment, rating, author]
@@ -426,8 +573,8 @@ components:
           format: date-time
         comment:
           type: string
-          minLength: 50
-          maxLength: 300
+          minLength: 5
+          maxLength: 1024
         rating:
           type: integer
           minimum: 1
@@ -440,8 +587,8 @@ components:
       properties:
         comment:
           type: string
-          minLength: 50
-          maxLength: 300
+          minLength: 5
+          maxLength: 1024
         rating:
           type: integer
           minimum: 1

@@ -43,8 +43,18 @@ export class UsersController extends Controller {
     this.uploadAvatarMiddleware = new UploadFileMiddleware(configService.get('uploadDirectory'), 'avatar');
   }
 
+  private readonly anonymousOnly: MiddlewareInterface = {
+    execute: (req, _res, next) => {
+      if (this.sessionService.getUserId(req)) {
+        next(new HttpError(StatusCodes.FORBIDDEN, 'Sign out before registering'));
+        return;
+      }
+      next();
+    },
+  };
+
   protected configureRouter(): void {
-    this.postRoute('/users/register', this.create, [this.validateRegisterUser]);
+    this.postRoute('/users/register', this.create, [this.anonymousOnly, this.validateRegisterUser]);
     this.getRoute('/users/login', this.show, [
       this.privateRouteMiddleware,
       this.currentUserExistsMiddleware,
@@ -53,8 +63,8 @@ export class UsersController extends Controller {
     this.deleteRoute('/users/login', this.delete, [this.privateRouteMiddleware]);
     this.postRoute('/users/avatar', this.updateAvatar, [
       this.privateRouteMiddleware,
-      this.uploadAvatarMiddleware,
       this.currentUserExistsMiddleware,
+      this.uploadAvatarMiddleware,
     ]);
   }
 
@@ -85,7 +95,7 @@ export class UsersController extends Controller {
     }
     const token = this.sessionService.create(user.id);
     res.cookie(SESSION_COOKIE_NAME, token, SESSION_COOKIE_OPTIONS);
-    this.ok(res, this.toUserRdo(user));
+    this.ok(res, { ...this.toUserRdo(user), token });
   });
 
   private readonly delete = asyncHandler(async (req, res) => {

@@ -44,8 +44,8 @@ export class CommentsController extends Controller {
       this.offerExistsMiddleware,
     ]);
     this.postRoute('/offers/:offerId/comments', this.create, [
-      this.offerIdMiddleware,
       this.privateRouteMiddleware,
+      this.offerIdMiddleware,
       this.validateCreateComment,
       this.offerExistsMiddleware,
     ]);

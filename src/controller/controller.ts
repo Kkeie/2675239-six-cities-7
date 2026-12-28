@@ -26,6 +26,10 @@ export abstract class Controller implements ControllerInterface {
     this.addRoute({ method: 'post', path, handler, middlewares });
   }
 
+  protected patchRoute(path: string, handler: RequestHandler, middlewares?: MiddlewareInterface[]): void {
+    this.addRoute({ method: 'patch', path, handler, middlewares });
+  }
+
   protected deleteRoute(path: string, handler: RequestHandler, middlewares?: MiddlewareInterface[]): void {
     this.addRoute({ method: 'delete', path, handler, middlewares });
   }
@@ -44,19 +48,7 @@ export abstract class Controller implements ControllerInterface {
 
   private addRoute(route: RouteInterface): void {
     const handlers = [...(route.middlewares ?? []).map((middleware) => middleware.execute), route.handler];
-    switch (route.method) {
-      case 'get':
-        this.router.get(route.path, ...handlers);
-        break;
-      case 'post':
-        this.router.post(route.path, ...handlers);
-        break;
-      case 'delete':
-        this.router.delete(route.path, ...handlers);
-        break;
-      default:
-        break;
-    }
+    this.router[route.method](route.path, ...handlers);
   }
 
   protected abstract configureRouter(): void;

@@ -1,11 +1,15 @@
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+import { OfferInputDto } from '../dto/offer.dto.js';
+import { RegisterUserDto } from '../dto/user.dto.js';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { injectable } from 'inversify';
 import { TYPES } from '../const/tokens.js';
-import type { City, Goods, OfferType, UserType } from '../types/offer.js';
+import type { City } from '../types/offer.js';
 import { DatabaseService } from './database.service.js';
 import { LoggerService } from './logger.service.js';
-import { OfferService } from './offer.service.js';
+import { CITY_LOCATIONS, OfferService } from './offer.service.js';
 import { UserService } from './user.service.js';
 import { inject } from 'inversify';
 
@@ -38,29 +42,34 @@ export class OfferImportService {
         const [title, description, publicationDate, city, previewImage, images, isPremium, type,
           rooms, guests, price, goods, name, email, avatarUrl, password, userType] = columns;
 
-        const existingUser = await this.userService.findByEmail(email);
-        const user = existingUser ?? await this.userService.create({
-          name,
-          email,
-          avatarUrl,
-          password,
-          type: userType as UserType,
-        });
-
-        await this.offerService.create({
+        const author = plainToInstance(RegisterUserDto, { name, email, password, type: userType });
+        const offer = plainToInstance(OfferInputDto, {
           title,
           description,
-          publicationDate: new Date(publicationDate),
-          city: city as City,
+          publicationDate,
+          city,
+          location: CITY_LOCATIONS[city as City],
           previewImage,
-          images: images ? images.split(',') : [],
+          images: images.split(','),
           isPremium: isPremium === 'true',
-          type: type as OfferType,
+          type,
           rooms: Number(rooms),
           guests: Number(guests),
           price: Number(price),
-          goods: (goods ? goods.split(',') : []) as Goods[],
-          author: user._id.toString(),
+          goods: goods.split(','),
+        });
+        const errors = [...await validate(author), ...await validate(offer)];
+        if (!['true', 'false'].includes(isPremium) || errors.length) {
+          const fields = errors.map((error) => error.property).join(', ') || 'isPremium';
+          throw new Error(`Invalid TSV row ${count + 1}: ${fields}`);
+        }
+
+        const existingUser = await this.userService.findByEmail(email);
+        const user = existingUser ?? await this.userService.create({ ...author, avatarUrl: avatarUrl || undefined });
+        await this.offerService.create({
+          ...offer,
+          publicationDate: new Date(publicationDate),
+          author: user.id,
         });
         count += 1;
       }

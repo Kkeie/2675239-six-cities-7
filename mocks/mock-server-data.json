@@ -1,4 +1,4 @@
-﻿{
+{
   "offers": [
     {
       "title": "Sunny city apartment",
@@ -6,14 +6,14 @@
       "publicationDate": "2026-09-10T12:00:00.000Z",
       "city": "Paris",
       "previewImage": "paris-preview.jpg",
-      "images": ["paris-1.jpg", "paris-2.jpg", "paris-3.jpg"],
+      "images": ["paris-1.jpg", "paris-2.jpg", "paris-3.jpg", "paris-4.jpg", "paris-5.jpg", "paris-6.jpg"],
       "isPremium": true,
       "type": "apartment",
       "rooms": 2,
       "guests": 3,
       "price": 145,
       "goods": ["Breakfast", "Air conditioning"],
-      "author": {"name": "Alice Martin", "email": "alice@example.com", "avatarUrl": "alice.jpg", "password": "secret1", "type": "pro"}
+      "author": {"name": "Alice Martin", "email": "alice@example.com", "avatarUrl": "/img/avatar.svg", "password": "secret1", "type": "pro"}
     },
     {
       "title": "Quiet riverside room",
@@ -21,14 +21,14 @@
       "publicationDate": "2026-09-11T09:30:00.000Z",
       "city": "Amsterdam",
       "previewImage": "amsterdam-preview.jpg",
-      "images": ["amsterdam-1.jpg", "amsterdam-2.jpg"],
+      "images": ["amsterdam-1.jpg", "amsterdam-2.jpg", "amsterdam-3.jpg", "amsterdam-4.jpg", "amsterdam-5.jpg", "amsterdam-6.jpg"],
       "isPremium": false,
       "type": "room",
       "rooms": 1,
       "guests": 1,
-      "price": 78,
+      "price": 108,
       "goods": ["Washer", "Towels"],
-      "author": {"name": "Noah de Vries", "email": "noah@example.com", "avatarUrl": "noah.jpg", "password": "secret2", "type": "regular"}
+      "author": {"name": "Noah de Vries", "email": "noah@example.com", "avatarUrl": "/img/avatar.svg", "password": "secret2", "type": "regular"}
     },
     {
       "title": "Family house with garden",
@@ -36,14 +36,14 @@
       "publicationDate": "2026-09-12T15:45:00.000Z",
       "city": "Cologne",
       "previewImage": "cologne-preview.jpg",
-      "images": ["cologne-1.jpg", "cologne-2.jpg", "cologne-3.jpg"],
+      "images": ["cologne-1.jpg", "cologne-2.jpg", "cologne-3.jpg", "cologne-4.jpg", "cologne-5.jpg", "cologne-6.jpg"],
       "isPremium": true,
       "type": "house",
       "rooms": 4,
       "guests": 6,
       "price": 210,
       "goods": ["Fridge", "Baby seat", "Washer"],
-      "author": {"name": "Lena Fischer", "email": "lena@example.com", "avatarUrl": "lena.jpg", "password": "secret3", "type": "pro"}
+      "author": {"name": "Lena Fischer", "email": "lena@example.com", "avatarUrl": "/img/avatar.svg", "password": "secret3", "type": "pro"}
     },
     {
       "title": "Modern downtown studio",
@@ -51,14 +51,14 @@
       "publicationDate": "2026-09-13T18:20:00.000Z",
       "city": "Brussels",
       "previewImage": "brussels-preview.jpg",
-      "images": ["brussels-1.jpg", "brussels-2.jpg"],
+      "images": ["brussels-1.jpg", "brussels-2.jpg", "brussels-3.jpg", "brussels-4.jpg", "brussels-5.jpg", "brussels-6.jpg"],
       "isPremium": false,
       "type": "apartment",
       "rooms": 1,
       "guests": 2,
-      "price": 96,
+      "price": 106,
       "goods": ["Laptop friendly workspace", "Air conditioning"],
-      "author": {"name": "Hugo Laurent", "email": "hugo@example.com", "avatarUrl": "hugo.jpg", "password": "secret4", "type": "regular"}
+      "author": {"name": "Hugo Laurent", "email": "hugo@example.com", "avatarUrl": "/img/avatar.svg", "password": "secret4", "type": "regular"}
     },
     {
       "title": "Hamburg harbour hotel",
@@ -66,14 +66,14 @@
       "publicationDate": "2026-09-14T08:10:00.000Z",
       "city": "Hamburg",
       "previewImage": "hamburg-preview.jpg",
-      "images": ["hamburg-1.jpg", "hamburg-2.jpg", "hamburg-3.jpg"],
+      "images": ["hamburg-1.jpg", "hamburg-2.jpg", "hamburg-3.jpg", "hamburg-4.jpg", "hamburg-5.jpg", "hamburg-6.jpg"],
       "isPremium": false,
       "type": "hotel",
       "rooms": 1,
       "guests": 2,
       "price": 118,
       "goods": ["Breakfast", "Fridge"],
-      "author": {"name": "Mia Weber", "email": "mia@example.com", "avatarUrl": "mia.jpg", "password": "secret5", "type": "regular"}
+      "author": {"name": "Mia Weber", "email": "mia@example.com", "avatarUrl": "/img/avatar.svg", "password": "secret5", "type": "regular"}
     },
     {
       "title": "Dusseldorf loft",
@@ -81,14 +81,14 @@
       "publicationDate": "2026-09-15T11:05:00.000Z",
       "city": "Dusseldorf",
       "previewImage": "dusseldorf-preview.jpg",
-      "images": ["dusseldorf-1.jpg", "dusseldorf-2.jpg"],
+      "images": ["dusseldorf-1.jpg", "dusseldorf-2.jpg", "dusseldorf-3.jpg", "dusseldorf-4.jpg", "dusseldorf-5.jpg", "dusseldorf-6.jpg"],
       "isPremium": true,
       "type": "apartment",
       "rooms": 3,
       "guests": 4,
       "price": 175,
       "goods": ["Washer", "Laptop friendly workspace", "Towels"],
-      "author": {"name": "Jonas Klein", "email": "jonas@example.com", "avatarUrl": "jonas.jpg", "password": "secret6", "type": "pro"}
+      "author": {"name": "Jonas Klein", "email": "jonas@example.com", "avatarUrl": "/img/avatar.svg", "password": "secret6", "type": "pro"}
     },
     {
       "title": "Cozy Parisian hideaway",
@@ -96,14 +96,14 @@
       "publicationDate": "2026-09-16T16:35:00.000Z",
       "city": "Paris",
       "previewImage": "paris-small-preview.jpg",
-      "images": ["paris-small-1.jpg", "paris-small-2.jpg"],
+      "images": ["paris-small-1.jpg", "paris-small-2.jpg", "paris-small-3.jpg", "paris-small-4.jpg", "paris-small-5.jpg", "paris-small-6.jpg"],
       "isPremium": false,
       "type": "apartment",
       "rooms": 1,
       "guests": 2,
       "price": 105,
       "goods": ["Towels", "Fridge"],
-      "author": {"name": "Camille Bernard", "email": "camille@example.com", "avatarUrl": "camille.jpg", "password": "secret7", "type": "regular"}
+      "author": {"name": "Camille Bernard", "email": "camille@example.com", "avatarUrl": "/img/avatar.svg", "password": "secret7", "type": "regular"}
     },
     {
       "title": "Amsterdam family townhouse",
@@ -111,14 +111,14 @@
       "publicationDate": "2026-09-17T13:25:00.000Z",
       "city": "Amsterdam",
       "previewImage": "amsterdam-house-preview.jpg",
-      "images": ["amsterdam-house-1.jpg", "amsterdam-house-2.jpg", "amsterdam-house-3.jpg"],
+      "images": ["amsterdam-house-1.jpg", "amsterdam-house-2.jpg", "amsterdam-house-3.jpg", "amsterdam-house-4.jpg", "amsterdam-house-5.jpg", "amsterdam-house-6.jpg"],
       "isPremium": true,
       "type": "house",
       "rooms": 3,
       "guests": 5,
       "price": 230,
       "goods": ["Baby seat", "Washer", "Fridge"],
-      "author": {"name": "Eva Jansen", "email": "eva@example.com", "avatarUrl": "eva.jpg", "password": "secret8", "type": "pro"}
+      "author": {"name": "Eva Jansen", "email": "eva@example.com", "avatarUrl": "/img/avatar.svg", "password": "secret8", "type": "pro"}
     }
   ]
 }
